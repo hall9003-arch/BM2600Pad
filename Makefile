@@ -1,0 +1,125 @@
+#
+# Makefile - builds the bare-metal BM2600Pad (Atari 2600) kernel image
+# for Raspberry Pi 5, Pi 500, and Pi 500+ (kernel_2712.img, 64-bit).
+#
+# Powered by Stella (GPL-2.0) and Circle, using BM800Pad's Dual DE-9 GPIO
+# joystick pinout and Waveshare RP2040-Zero UART3 4-paddle bridge.
+#
+
+ROOT := $(CURDIR)
+
+ifeq ($(wildcard third_party/circle-stdlib/Config.mk),)
+$(error circle-stdlib is not configured. Run ./make_all.sh pi5 first)
+endif
+
+include third_party/circle-stdlib/Config.mk
+include $(CIRCLEHOME)/Config.mk
+
+ifneq ($(RASPPI),5)
+$(error BM2600Pad supports Raspberry Pi 5 only (RASPPI=$(RASPPI)))
+endif
+
+BM2600PAD_VERSION ?= $(shell sh tools/version.sh --semver)
+BM2600PAD_GIT     ?= $(shell sh tools/version.sh --git)
+
+TARGET ?= kernel_2712
+
+STELLA_DIR := third_party/stella
+MINIZ_DIR  := third_party/miniz
+include src/a2600/stella.mk
+
+BUILD := build/a2600
+STELLA_C_OBJS   := $(addprefix $(BUILD)/st/,$(STELLA_C_SRCS:.c=.o)) $(BUILD)/st/miniz.o
+STELLA_CXX_OBJS := $(addprefix $(BUILD)/st/,$(STELLA_CXX_SRCS:.cxx=.o))
+STELLA_LIB      := $(BUILD)/libstella.a
+
+.DEFAULT_GOAL :=
+
+OBJS = src/main.o src/kernel.o src/logging.o src/options.o src/gamepad_profiles.o \
+       src/a2600/platform.o src/a2600/input.o src/a2600/osd.o src/port/fswrap.o \
+       src/sdcard/sd_fs_fatfs.o src/sdcard/sd_fs_file.o \
+       src/av/video.o src/av/sound.o src/av/hdmisound.o src/av/scaler.o \
+       src/kms/common/filter.o src/kms/common/modes.o \
+       src/kms/pi5/dlist.o src/kms/pi5/hvs.o src/kms/pi5/display.o \
+       src/kms/pi5/phy.o src/kms/pi5/modeset.o \
+       src/v3d/gpu.o src/v3d/draw.o src/v3d/crt.o src/v3d/shaders.o \
+       src/pi45/board.o src/pi45/fan.o
+
+src/av/scaler.o: OPTIMIZE = -O3
+
+include $(CIRCLEHOME)/Rules.mk
+
+INCLUDE := $(CIRCLE_STDLIB_INCLUDES) $(INCLUDE) -I $(CIRCLEHOME)/addon/fatfs
+
+LDFLAGS += --wrap=stat
+
+EMU_DEFINES = -DBM2600PAD_VERSION=\"$(BM2600PAD_VERSION)\" \
+              -DBM2600PAD_GIT=\"$(BM2600PAD_GIT)\" \
+              -DEMU_NAME=\"BM2600Pad\" \
+              -DEMU_TAG=\"bm2600pad\" \
+              -DEMU_CORE_LABEL=\"Stella\" \
+              -DEMU_CFG_FILE=\"SD:/bm2600pad.cfg\" \
+              -DEMU_LOG_FILE=\"/bm2600pad.log\" \
+              -DEMU_ENTRY_FN=bm2600_main \
+              -D__LIBRETRO__ \
+              -DTHUMB_SUPPORT
+
+STELLA_INCLUDES = -I $(STELLA_DIR)/compat \
+                  -I $(STELLA_DIR)/stubs \
+                  -I $(STELLA_DIR)/src \
+                  -I $(STELLA_DIR)/src/emucore \
+                  -I $(STELLA_DIR)/src/common \
+                  -I $(STELLA_DIR)/src/gui \
+                  -I $(MINIZ_DIR)
+
+CFLAGS   += $(EMU_DEFINES)
+CPPFLAGS += $(EMU_DEFINES)
+
+# Port C++ files include Stella & miniz headers.
+src/a2600/%.o src/a2600/%.d: CPPFLAGS += -I src/a2600 $(STELLA_INCLUDES)
+
+# Stella core (C + C++) + miniz compiled into build/a2600/libstella.a.
+STELLA_C_FLAGS   = $(STELLA_INCLUDES) -DMINIZ_NO_STDIO -DMINIZ_NO_TIME -O3 -w
+STELLA_CXX_FLAGS = $(STELLA_INCLUDES) -O3 -w -fno-strict-overflow
+
+$(BUILD)/st/miniz.o: $(MINIZ_DIR)/miniz.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    $<"
+	@$(CC) $(CFLAGS) $(STELLA_C_FLAGS) $(C_STANDARD) -c -o $@ $<
+
+$(BUILD)/st/%.o: $(STELLA_DIR)/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    $<"
+	@$(CC) $(CFLAGS) $(STELLA_C_FLAGS) $(C_STANDARD) -c -o $@ $<
+
+$(BUILD)/st/%.o: $(STELLA_DIR)/%.cxx
+	@mkdir -p $(dir $@)
+	@echo "  CPP   $<"
+	@$(CPP) $(CPPFLAGS) $(STELLA_CXX_FLAGS) -c -o $@ $<
+
+$(STELLA_LIB): $(STELLA_C_OBJS) $(STELLA_CXX_OBJS)
+	@echo "  AR    $@"
+	@rm -f $@
+	@$(AR) cr $@ $(STELLA_C_OBJS) $(STELLA_CXX_OBJS)
+
+$(TARGET).img: $(STELLA_LIB)
+
+LIBSTDCPP := $(shell $(CPP) $(ARCH) -print-file-name=libstdc++.a)
+LIBSUPCPP := $(shell $(CPP) $(ARCH) -print-file-name=libsupc++.a)
+
+LIBS := $(STELLA_LIB) \
+	$(LIBSTDCPP) \
+	$(LIBSUPCPP) \
+	$(CIRCLE_STDLIB_INSTALL_DIR)/lib/libm.a \
+	$(CIRCLE_STDLIB_INSTALL_DIR)/lib/libc.a \
+	$(CIRCLE_STDLIB_INSTALL_DIR)/lib/libcirclenewlib.a \
+	$(CIRCLEHOME)/addon/SDCard/libsdcard.a \
+	$(CIRCLEHOME)/lib/usb/libusb.a \
+	$(CIRCLEHOME)/lib/input/libinput.a \
+	$(CIRCLEHOME)/addon/fatfs/libfatfs.a \
+	$(CIRCLEHOME)/lib/fs/libfs.a \
+	$(CIRCLEHOME)/lib/sound/libsound.a \
+	$(CIRCLEHOME)/lib/sched/libsched.a \
+	$(CIRCLEHOME)/lib/libcircle.a
+
+-include $(DEPS)

@@ -1,0 +1,69 @@
+name: Release BM2600Pad
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential texinfo wget curl xz-utils zip cmake python3 \
+            gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+
+      - name: Cache Arm GNU Toolchain (aarch64-none-elf)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/bm2600pad/toolchains
+          key: arm-gnu-toolchain-15.2.rel1-aarch64-none-elf
+
+      - name: Cache Raspberry Pi Pico SDK
+        id: pico-sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/pico-sdk
+          key: pico-sdk-1.5.1-tinyusb
+
+      - name: Fetch Raspberry Pi Pico SDK 1.5.1
+        if: steps.pico-sdk-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch 1.5.1 https://github.com/raspberrypi/pico-sdk.git ~/pico-sdk
+          git -C ~/pico-sdk submodule update --init --depth 1 lib/tinyusb
+
+      - name: Build RP2040-Zero paddle firmware
+        run: |
+          export PICO_SDK_PATH="$HOME/pico-sdk"
+          cmake -S firmware/rp2040_paddles -B build/rp2040 -DPICO_BOARD=waveshare_rp2040_zero
+          cmake --build build/rp2040 -j"$(nproc)"
+
+      - name: Run PC tests and build Pi 5 SD card package
+        run: |
+          chmod +x make_all.sh clean_all.sh build_sdcard.sh check_release_files.sh get_gnu_toolchain.sh tools/version.sh \
+                   tools/hostsim/run_tests.sh tools/pi4kms/run_tests.sh tools/pi4scaler/run_tests.sh
+          ./build_sdcard.sh pi5
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" \
+            build/bm2600pad-rpi5-sdcard.zip \
+            build/rp2040/bma800xl_rp2040_zero_paddles.uf2 \
+            build/pcb/bma800xl-rpi5-dual-de9-hat-gerbers.zip \
+            build/case/bma800xl_dual_de9_case_bottom.stl \
+            build/case/bma800xl_dual_de9_case_top.stl \
+            --title "BM2600Pad $TAG" \
+            --generate-notes

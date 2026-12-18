@@ -1,0 +1,58 @@
+name: Build BM2600Pad (Pi 5 SD Card)
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run PC unit tests
+        run: |
+          chmod +x tools/hostsim/run_tests.sh tools/pi4kms/run_tests.sh tools/pi4scaler/run_tests.sh
+          tools/hostsim/run_tests.sh
+          tools/pi4kms/run_tests.sh
+          tools/pi4scaler/run_tests.sh
+
+  build:
+    needs: tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential texinfo wget curl xz-utils zip
+
+      - name: Cache Arm GNU Toolchain (aarch64-none-elf)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/bm2600pad/toolchains
+          key: arm-gnu-toolchain-15.2.rel1-aarch64-none-elf
+
+      - name: Ensure build scripts are executable
+        run: chmod +x make_all.sh clean_all.sh build_sdcard.sh check_release_files.sh get_gnu_toolchain.sh tools/version.sh
+
+      - name: Build Raspberry Pi 5 kernel and stage SD card image
+        run: ./build_sdcard.sh pi5 --skip-tests
+
+      - name: Upload staged SD card directory
+        uses: actions/upload-artifact@v4
+        with:
+          name: bm2600pad-rpi5-sdcard
+          path: build/sdcard/
+          if-no-files-found: error
+
+      - name: Upload SD card zip package
+        uses: actions/upload-artifact@v4
+        with:
+          name: bm2600pad-rpi5-sdcard-zip
+          path: build/bm2600pad-rpi5-sdcard.zip
+          if-no-files-found: error

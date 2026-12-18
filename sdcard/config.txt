@@ -1,0 +1,36 @@
+#
+# BM2600Pad - bare metal Atari 2600 emulator for the Raspberry Pi 5
+# with native GPIO joysticks and RP2040-Zero UART3 4-paddle support.
+#
+# Raspberry Pi 5 firmware settings. Emulator options are in cmdline.txt.
+#
+
+# Raspberry Pi 5, Pi 500 and Pi 500+ (64-bit mode, kernel loaded at 0x80000).
+# The Pi 5 needs no ARM stub; its firmware sets the framebuffer depth from here.
+arm_64bit=1
+kernel_address=0x80000
+kernel=kernel_2712.img
+framebuffer_depth=32
+framebuffer_ignore_alpha=1
+
+# Video: NTSC (59.92 Hz) is the default; PAL ROMs automatically switch to ~50 Hz.
+# On the Pi 5, BM2600Pad's direct display driver (video_driver=kms) matches the
+# Atari 2600's exact refresh rate and ignores hdmi_mode; use the Video menu
+# (or resolution= in cmdline.txt) to choose 1080p or 720p.
+disable_overscan=1
+hdmi_group=1
+hdmi_mode=4
+
+# Uncomment if you get no picture
+#hdmi_safe=1
+
+# Uncomment to force HDMI (rather than DVI) mode, for sound over HDMI on
+# some monitors
+#hdmi_drive=2
+
+# Composite video (if configured): sdtv_mode=0 is NTSC (default), sdtv_mode=2 is PAL.
+sdtv_mode=0
+
+gpu_mem=64
+disable_splash=1
+boot_delay=0
