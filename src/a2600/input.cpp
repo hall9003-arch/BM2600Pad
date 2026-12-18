@@ -9,8 +9,8 @@
  *   DE-9 Port 1 (J1):
  *     Pin 1 (Up)    -> GPIO 17 (Pin 11) : Joystick 1 Up
  *     Pin 2 (Down)  -> GPIO 18 (Pin 12) : Joystick 1 Down
- *     Pin 3 (Left)  -> GPIO 27 (Pin 13) : Joystick 1 Left  / Paddle 1B (P1) Fire
- *     Pin 4 (Right) -> GPIO 22 (Pin 15) : Joystick 1 Right / Paddle 1A (P0) Fire
+ *     Pin 3 (Left)  -> GPIO 27 (Pin 13) : Joystick 1 Left  / Paddle 1A (P0) Fire
+ *     Pin 4 (Right) -> GPIO 22 (Pin 15) : Joystick 1 Right / Paddle 1B (P1) Fire
  *     Pin 6 (Fire)  -> GPIO 23 (Pin 16) : Joystick 1 Fire
  *     Pin 9 (POT0)  -> RP2040 GP26/ADC0 : Paddle 1A (P0) Wiper -> INPT0
  *     Pin 5 (POT1)  -> RP2040 GP27/ADC1 : Paddle 1B (P1) Wiper -> INPT1
@@ -18,16 +18,15 @@
  *   DE-9 Port 2 (J2):
  *     Pin 1 (Up)    -> GPIO  5 (Pin 29) : Joystick 2 Up
  *     Pin 2 (Down)  -> GPIO  6 (Pin 31) : Joystick 2 Down
- *     Pin 3 (Left)  -> GPIO 12 (Pin 32) : Joystick 2 Left  / Paddle 2B (P3) Fire
- *     Pin 4 (Right) -> GPIO 13 (Pin 33) : Joystick 2 Right / Paddle 2A (P2) Fire
+ *     Pin 3 (Left)  -> GPIO 12 (Pin 32) : Joystick 2 Left  / Paddle 2A (P2) Fire
+ *     Pin 4 (Right) -> GPIO 13 (Pin 33) : Joystick 2 Right / Paddle 2B (P3) Fire
  *     Pin 6 (Fire)  -> GPIO 19 (Pin 35) : Joystick 2 Fire
  *     Pin 9 (POT2)  -> RP2040 GP28/ADC2 : Paddle 2A (P2) Wiper -> INPT2
  *     Pin 5 (POT3)  -> RP2040 GP29/ADC3 : Paddle 2B (P3) Wiper -> INPT3
  *
- * Note on Atari 2600 CX30 paddle fire buttons (SWCHA):
- *   On real Atari 2600 hardware and Stella Paddles.cxx, DE-9 Pin 4 (Right,
- *   SWCHA bit 7 on Left port / bit 3 on Right port) is Paddle A (0 / 2) Fire,
- *   and DE-9 Pin 3 (Left, SWCHA bit 6 / bit 2) is Paddle B (1 / 3) Fire.
+ * Paddle fire buttons (matching BM800Pad Dual DE-9 wiring & real CX30 hardware):
+ *   DE-9 Pin 3 (Left,  GPIO 27/12) -> Paddle A (0 / 2) Fire
+ *   DE-9 Pin 4 (Right, GPIO 22/13) -> Paddle B (1 / 3) Fire
  */
 
 #include "input.h"
@@ -351,12 +350,12 @@ enum bm2600_hotkey bm2600_input_poll_game(OSystem *osystem, Console *console,
 		Controller &ctrl = (jack == 0) ? lctrl : rctrl;
 
 		if (is_pad_mode) {
-			/* Atari 2600 CX30 paddle buttons on shared DE-9 Left/Right lines:
-			 *   Pin 4 (Right, GPIO 22/13) = Paddle A (0 / 2) Fire (SWCHA D7/D3)
-			 *   Pin 3 (Left,  GPIO 27/12) = Paddle B (1 / 3) Fire (SWCHA D6/D2) */
-			if (gpio & HOST_JOY_RIGHT)
-				pfire[jack * 2 + 0] = 1;
+			/* Paddle fire buttons on shared DE-9 Left/Right lines (matching BM800Pad):
+			 *   Pin 3 (Left,  GPIO 27/12) = Paddle A (0 / 2) Fire
+			 *   Pin 4 (Right, GPIO 22/13) = Paddle B (1 / 3) Fire */
 			if (gpio & HOST_JOY_LEFT)
+				pfire[jack * 2 + 0] = 1;
+			if (gpio & HOST_JOY_RIGHT)
 				pfire[jack * 2 + 1] = 1;
 
 			if (ctrl.type() == Controller::Paddles) {
@@ -487,10 +486,10 @@ static enum bm2600_nav poll_pad_gpio_nav_level(int test_mode)
 	if (!test_mode) {
 		int gpio = host_gpio_joystick(0);
 		if (bm2600_gpio_port_paddles(0)) {
-			/* In Paddle mode on Port 1: Pin 4 (Paddle A Fire) = OK,
-			 * Pin 3 (Paddle B Fire) = Back. */
-			if (gpio & HOST_JOY_RIGHT) return BM26_NAV_OK;
-			if (gpio & HOST_JOY_LEFT)  return BM26_NAV_BACK;
+			/* In Paddle mode on Port 1: Pin 3 (Paddle A Fire) = OK,
+			 * Pin 4 (Paddle B Fire) = Back. */
+			if (gpio & HOST_JOY_LEFT)  return BM26_NAV_OK;
+			if (gpio & HOST_JOY_RIGHT) return BM26_NAV_BACK;
 		} else {
 			if (gpio & HOST_JOY_UP)    return BM26_NAV_UP;
 			if (gpio & HOST_JOY_DOWN)  return BM26_NAV_DOWN;

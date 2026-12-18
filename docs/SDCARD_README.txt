@@ -18,9 +18,9 @@ QUICK START
 
 GPIO JOYSTICKS & 4 PADDLES (ENABLED BY DEFAULT IN cmdline.txt)
 --------------------------------------------------------------
-  Port 1 (J1): GPIO 17(Up), 18(Dn), 27(Lt/Pad1B), 22(Rt/Pad1A), 23(Fire)
+  Port 1 (J1): GPIO 17(Up), 18(Dn), 27(Lt/Pad1A), 22(Rt/Pad1B), 23(Fire)
                RP2040 GP26(ADC0 -> POT0/INPT0), GP27(ADC1 -> POT1/INPT1)
-  Port 2 (J2): GPIO  5(Up),  6(Dn), 12(Lt/Pad2B), 13(Rt/Pad2A), 19(Fire)
+  Port 2 (J2): GPIO  5(Up),  6(Dn), 12(Lt/Pad2A), 13(Rt/Pad2B), 19(Fire)
                RP2040 GP28(ADC2 -> POT2/INPT2), GP29(ADC3 -> POT3/INPT3)
   UART3 Data:  RP2040 GP0 (TX) -> 330 Ohm -> RPi5 Pin 21 (GPIO 9 / RXD3) @ 921600
 

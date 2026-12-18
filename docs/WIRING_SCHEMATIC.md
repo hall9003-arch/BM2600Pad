@@ -49,7 +49,7 @@
 
 ## 4. Complete Hole-by-Hole Netlist (Atari 2600 DE-9 Port 1 + Port 2)
 
-> **Atari 2600 CX30 Fire Button Note:** On real Atari 2600 hardware (`SWCHA`) and in Stella, **DE-9 Pin 4** (`SWCHA` D7/D3, shared with Joystick Right) is **Paddle A (Paddle 0 / 2) Fire**, and **DE-9 Pin 3** (`SWCHA` D6/D2, shared with Joystick Left) is **Paddle B (Paddle 1 / 3) Fire**. BM2600Pad maps this natively in software while keeping the physical wiring 100% identical to BM800Pad!
+> **Paddle Fire Button Mapping (Identical to BM800Pad):** **DE-9 Pin 3** (`GPIO 27` on Port 1 / `GPIO 12` on Port 2, shared with Joystick Left) is **Paddle A (Paddle 0 / 2) Fire**, and **DE-9 Pin 4** (`GPIO 22` on Port 1 / `GPIO 13` on Port 2, shared with Joystick Right) is **Paddle B (Paddle 1 / 3) Fire**. Both the physical wiring and button assignments match BM800Pad!
 
 ### A. Port 1 (`J1` DE-9 Male → RPi 5 GPIO Bank 1 + `GP26`/`GP27`)
 
@@ -57,8 +57,8 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Port 1 Up** | Joystick 1 Up | Unused (auto-joy detect) | **Pin 1** | `e2` ↔ `a2` | — | **Pin 11 (`GPIO 17`)** |
 | **Port 1 Down** | Joystick 1 Down | Unused (auto-joy detect) | **Pin 2** | `e4` ↔ `a4` | — | **Pin 12 (`GPIO 18`)** |
-| **Port 1 Left** | Joystick 1 Left | **Paddle 1B (P1) Fire** (`SWCHA` D6) | **Pin 3** | `e6` ↔ `a6` | — | **Pin 13 (`GPIO 27`)** |
-| **Port 1 Right** | Joystick 1 Right | **Paddle 1A (P0) Fire** (`SWCHA` D7) | **Pin 4** | `e8` ↔ `a8` | — | **Pin 15 (`GPIO 22`)** |
+| **Port 1 Left** | Joystick 1 Left | **Paddle 1A (P0) Fire** | **Pin 3** | `e6` ↔ `a6` | — | **Pin 13 (`GPIO 27`)** |
+| **Port 1 Right** | Joystick 1 Right | **Paddle 1B (P1) Fire** | **Pin 4** | `e8` ↔ `a8` | — | **Pin 15 (`GPIO 22`)** |
 | **Port 1 Fire** | Joystick 1 Fire (`INPT4`) | Unused (auto-joy detect) | **Pin 6** | `e10` ↔ `a10` | — | **Pin 16 (`GPIO 23`)** |
 | **Paddle 1A (`POT0`)** | — | Analog `INPT0` (`0–228` → `0–1 MΩ`) | **Pin 9** | `h23` + **`R2`** (`j23`→`−`) | **`GP26` (`ADC0`, `g23`)** | *(via UART3)* |
 | **Paddle 1B (`POT1`)** | — | Analog `INPT1` (`0–228` → `0–1 MΩ`) | **Pin 5** | `i22` + **`R3`** (`j22`→`−`) | **`GP27` (`ADC1`, `g22`)** | *(via UART3)* |
@@ -71,8 +71,8 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Port 2 Up** | Joystick 2 Up | Unused (auto-joy detect) | **Pin 1** | `f2` ↔ `j2` | — | **Pin 29 (`GPIO 5`)** |
 | **Port 2 Down** | Joystick 2 Down | Unused (auto-joy detect) | **Pin 2** | `f4` ↔ `j4` | — | **Pin 31 (`GPIO 6`)** |
-| **Port 2 Left** | Joystick 2 Left | **Paddle 2B (P3) Fire** (`SWCHA` D2) | **Pin 3** | `f6` ↔ `j6` | — | **Pin 32 (`GPIO 12`)** |
-| **Port 2 Right** | Joystick 2 Right | **Paddle 2A (P2) Fire** (`SWCHA` D3) | **Pin 4** | `f8` ↔ `j8` | — | **Pin 33 (`GPIO 13`)** |
+| **Port 2 Left** | Joystick 2 Left | **Paddle 2A (P2) Fire** | **Pin 3** | `f6` ↔ `j6` | — | **Pin 32 (`GPIO 12`)** |
+| **Port 2 Right** | Joystick 2 Right | **Paddle 2B (P3) Fire** | **Pin 4** | `f8` ↔ `j8` | — | **Pin 33 (`GPIO 13`)** |
 | **Port 2 Fire** | Joystick 2 Fire (`INPT5`) | Unused (auto-joy detect) | **Pin 6** | `f10` ↔ `j10` | — | **Pin 35 (`GPIO 19`)** |
 | **Paddle 2A (`POT2`)** | — | Analog `INPT2` (`0–228` → `0–1 MΩ`) | **Pin 9** | `h21` + **`R4`** (`j21`→`−`) | **`GP28` (`ADC2`, `g21`)** | *(via UART3)* |
 | **Paddle 2B (`POT3`)** | — | Analog `INPT3` (`0–228` → `0–1 MΩ`) | **Pin 5** | `i20` + **`R5`** (`j20`→`−`) | **`GP29` (`ADC3`, `g20`)** | *(via UART3)* |

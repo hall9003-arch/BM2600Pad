@@ -57,14 +57,14 @@ Rather than routing through Stella's delta-gated `SALeftAxis*` Stelladaptor path
 
 ### B. Atari 2600 Paddle Fire Buttons (`SWCHA`)
 
-On real Atari 2600 hardware and in Stella's `Paddles.cxx` (`ourButtonPin = { Four, Three }`):
+Matching BM800Pad's Dual DE-9 wiring and real Atari CX30 paddle pairs:
 
-| Paddle | Potentiometer Pin | Fire Button DE-9 Pin | `SWCHA` Bit | RPi 5 GPIO (Physical Pin) | Stella Event |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Paddle 0 (1A)** | `J1` Pin 9 (`POT0`) | **`J1` Pin 4 (Right)** | D7 (`0x80`) | `GPIO 22` (Pin 15) | `Event::PaddleZeroFire` |
-| **Paddle 1 (1B)** | `J1` Pin 5 (`POT1`) | **`J1` Pin 3 (Left)** | D6 (`0x40`) | `GPIO 27` (Pin 13) | `Event::PaddleOneFire` |
-| **Paddle 2 (2A)** | `J2` Pin 9 (`POT2`) | **`J2` Pin 4 (Right)** | D3 (`0x08`) | `GPIO 13` (Pin 33) | `Event::PaddleTwoFire` |
-| **Paddle 3 (2B)** | `J2` Pin 5 (`POT3`) | **`J2` Pin 3 (Left)** | D2 (`0x04`) | `GPIO 12` (Pin 32) | `Event::PaddleThreeFire` |
+| Paddle | Potentiometer Pin | Fire Button DE-9 Pin | RPi 5 GPIO (Physical Pin) | Stella Event (`SWCHA` Bit) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Paddle 0 (1A)** | `J1` Pin 9 (`POT0`) | **`J1` Pin 3 (Left)** | `GPIO 27` (Pin 13) | `Event::PaddleZeroFire` (D7 / `0x80`) |
+| **Paddle 1 (1B)** | `J1` Pin 5 (`POT1`) | **`J1` Pin 4 (Right)** | `GPIO 22` (Pin 15) | `Event::PaddleOneFire` (D6 / `0x40`) |
+| **Paddle 2 (2A)** | `J2` Pin 9 (`POT2`) | **`J2` Pin 3 (Left)** | `GPIO 12` (Pin 32) | `Event::PaddleTwoFire` (D3 / `0x08`) |
+| **Paddle 3 (2B)** | `J2` Pin 5 (`POT3`) | **`J2` Pin 4 (Right)** | `GPIO 13` (Pin 33) | `Event::PaddleThreeFire` (D2 / `0x04`) |
 
 When a GPIO port is active in Paddles mode, `src/a2600/input.cpp` suppresses GPIO joystick merging and digital paddle slewing on that jack so pressing Paddle A/B fire never deflects a direction or slews a paddle.
 

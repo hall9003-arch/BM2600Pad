@@ -9,7 +9,7 @@
   - Per-port **Auto-Detection (`joy1_mode=auto`, `joy2_mode=auto`)** enabled by default in `cmdline.txt`, hot-switching each DE-9 port between Joystick and Paddles automatically.
 - **Authentic Atari 2600 CX30 Paddle Mapping:**
   - Direct resistance injection into Stella `Paddles` (`INPT0–INPT3`) with zero deadband lag, full `Controller_SwapPaddles` support, and configurable sweep range (`1.0 MΩ` authentic, `1.4 MΩ` wide, `850 kΩ` tight).
-  - Accurate Atari 2600 `SWCHA` fire button mapping: DE-9 Pin 4 (Right, `GPIO 22`/`13`) → Paddle A (0/2) Fire; DE-9 Pin 3 (Left, `GPIO 27`/`12`) → Paddle B (1/3) Fire.
+  - Accurate paddle fire button mapping (matching BM800Pad): DE-9 Pin 3 (Left, `GPIO 27`/`12`) → Paddle A (0/2) Fire; DE-9 Pin 4 (Right, `GPIO 22`/`13`) → Paddle B (1/3) Fire.
   - Manual `Paddles` mode override automatically forces Stella's controller type to `Paddles` for homebrew/unlisted paddle ROMs.
 - **Enhanced OSD & Diagnostics:**
   - Dedicated **Controllers & Paddles** menu and real-time **Live Controller & Paddle Test** screen displaying all 10 GPIO lines, `POT0–POT3` readings + bar meters, and Paddle A/B fire buttons.

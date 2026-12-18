@@ -876,12 +876,12 @@ void bm2600_osd_render(uint8_t *fb, int pitch, int vx, int vy, int vw, int vh)
 			if (p1 >= 0) snprintf(s1, sizeof(s1), "%3d", p1 > 228 ? 228 : p1); else strcpy(s1, "---");
 
 			snprintf(buf, sizeof(buf), "POT%d:%s BtnA:%s",
-			         port * 2, s0, (gpio & HOST_JOY_RIGHT) ? "ON " : "off");
+			         port * 2, s0, (gpio & HOST_JOY_LEFT) ? "ON " : "off");
 			draw_str(fb, pitch, vx, vy, vw, vh, 14, base_y + 27, buf, BM26_COL_MUTED, -1, 20);
 			draw_pot_bar(fb, pitch, vx, vy, vw, vh, 174, base_y + 27, 130, p0);
 
 			snprintf(buf, sizeof(buf), "POT%d:%s BtnB:%s",
-			         port * 2 + 1, s1, (gpio & HOST_JOY_LEFT) ? "ON " : "off");
+			         port * 2 + 1, s1, (gpio & HOST_JOY_RIGHT) ? "ON " : "off");
 			draw_str(fb, pitch, vx, vy, vw, vh, 14, base_y + 41, buf, BM26_COL_MUTED, -1, 20);
 			draw_pot_bar(fb, pitch, vx, vy, vw, vh, 174, base_y + 41, 130, p1);
 		}

@@ -9,7 +9,7 @@
  *      (attach, detach, joystick-only Up/Down/Fire override, paddle wake delta).
  *   4. Live Stella Console + Paddles + Joystick + M6532 RIOT SWCHA & TIA INPT0..3:
  *      - All 4 paddles (Port 1 POT0/POT1, Port 2 POT2/POT3) resistance accuracy
- *      - CX30 fire button mapping (Pin 4 Right -> Paddle A, Pin 3 Left -> Paddle B)
+ *      - CX30 fire button mapping (Pin 3 Left -> Paddle A, Pin 4 Right -> Paddle B)
  *      - Controller_SwapPaddles = YES consistency
  *      - Port swapping (swap_ports = 1)
  *      - Standard 1-button GPIO joystick directions & fire
@@ -307,9 +307,9 @@ static void test_stella_4paddles_and_joysticks(void)
 	mock_gpio_pot[1][0] = 228; /* P2 full CCW -> 1 MOhm */
 	mock_gpio_pot[1][1] = -1;  /* P3 unplugged -> maximumResistance */
 
-	/* Press Paddle 1A Fire (DE-9 Pin 4 = Right) and Paddle 2B Fire (DE-9 Pin 3 = Left). */
-	mock_gpio_joy[0] = HOST_JOY_RIGHT;
-	mock_gpio_joy[1] = HOST_JOY_LEFT;
+	/* Press Paddle 1A Fire (DE-9 Pin 3 = Left) and Paddle 2B Fire (DE-9 Pin 4 = Right). */
+	mock_gpio_joy[0] = HOST_JOY_LEFT;
+	mock_gpio_joy[1] = HOST_JOY_RIGHT;
 
 	bm2600_input_poll_game(&osys, &console, 0, 0);
 	console.riot().update();
@@ -386,7 +386,7 @@ static void test_osd_render(void)
 
 	mock_gpio_pot[0][0] = 64;
 	mock_gpio_pot[0][1] = 192;
-	mock_gpio_joy[0] = HOST_JOY_RIGHT;
+	mock_gpio_joy[0] = HOST_JOY_LEFT;
 	bm2600_osd_render(fb, BM2600_FB_WIDTH, 0, 0, 320, 240);
 	bm2600_osd_handle_nav(BM26_NAV_BACK);
 	assert(bm2600_osd_is_test_mode() == 0);
