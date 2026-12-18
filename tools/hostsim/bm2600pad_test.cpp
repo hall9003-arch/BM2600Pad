@@ -30,7 +30,9 @@
 #include "OSystem.hxx"
 #include "Paddles.hxx"
 #include "Props.hxx"
+#include "PropsSet.hxx"
 #include "Settings.hxx"
+#include "Sound.hxx"
 #include "TIA.hxx"
 #include "Stubs.hxx"
 

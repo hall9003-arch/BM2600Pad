@@ -871,9 +871,9 @@ void bm2600_osd_render(uint8_t *fb, int pitch, int vx, int vy, int vw, int vh)
 			         (gpio & HOST_JOY_FIRE)  ? "FIRE" : "----");
 			draw_str(fb, pitch, vx, vy, vw, vh, 14, base_y + 13, buf, BM26_COL_TEXT, -1, 36);
 
-			char s0[8], s1[8];
-			if (p0 >= 0) snprintf(s0, sizeof(s0), "%3d", p0); else strcpy(s0, "---");
-			if (p1 >= 0) snprintf(s1, sizeof(s1), "%3d", p1); else strcpy(s1, "---");
+			char s0[16], s1[16];
+			if (p0 >= 0) snprintf(s0, sizeof(s0), "%3d", p0 > 228 ? 228 : p0); else strcpy(s0, "---");
+			if (p1 >= 0) snprintf(s1, sizeof(s1), "%3d", p1 > 228 ? 228 : p1); else strcpy(s1, "---");
 
 			snprintf(buf, sizeof(buf), "POT%d:%s BtnA:%s",
 			         port * 2, s0, (gpio & HOST_JOY_RIGHT) ? "ON " : "off");
